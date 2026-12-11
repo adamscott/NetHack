@@ -26,6 +26,8 @@
               inherit system;
               config.allowUnfree = true;
             };
+
+            nethackPkgs = inputs.nethack.packages."${system}";
           }
         );
     in
@@ -33,6 +35,7 @@
       packages = forEachSupportedSystem (
         {
           pkgs,
+          nethackPkgs,
           system,
         }:
         let
@@ -46,6 +49,11 @@
             in
             {
               src = srcDir;
+              nativeBuildInputs =
+                (prevAttrs.nativeBuildInputs or [ ])
+                ++ (with pkgs; [
+                  which
+                ]);
               postUnpack = (prevAttrs.postUnpack or "") + "";
               postPatch = (
                 ''
